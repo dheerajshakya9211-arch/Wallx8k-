@@ -60,6 +60,21 @@ export default async (req) => {
       return json({ cloud, key, timestamp, signature, context, tags: TAG });
     }
 
+    if (req.method === "POST" && path === "update") {
+      if (!isAdmin) return json({ error: "unauthorized" }, 401);
+      const body = await req.json();
+      const id = String(body.id || "");
+      if (!id) return json({ error: "bad id" }, 400);
+      const context = `name=${clean(body.name, 40) || "Wallpaper"}|cat=${clean(body.cat, 24) || "Abstract"}`;
+      const timestamp = Math.floor(Date.now() / 1000);
+      const signature = createHash("sha1")
+        .update(`command=add&context=${context}&public_ids=${id}&timestamp=${timestamp}${secret}`)
+        .digest("hex");
+      const form = new URLSearchParams({ command: "add", context, public_ids: id, timestamp: String(timestamp), api_key: key, signature });
+      const r = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/context`, { method: "POST", body: form });
+      return r.ok ? json({ ok: true }) : json({ error: "update failed" }, 502);
+    }
+
     if (req.method === "DELETE" && path === "wall") {
       if (!isAdmin) return json({ error: "unauthorized" }, 401);
       const id = url.searchParams.get("id");
