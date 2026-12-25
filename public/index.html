@@ -85,6 +85,12 @@ dialog::backdrop{background:rgba(5,4,16,.6);backdrop-filter:blur(10px);-webkit-b
 #msg,#astat{min-height:1.5em;margin:12px 0 0;font-size:14px;color:var(--mute)}
 #adm{display:grid;gap:8px;margin-bottom:14px}#adm[hidden]{display:none}#adm input{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--gb);border-radius:12px;padding:10px;font:600 14px Manrope,sans-serif;width:100%}
 .cnt{opacity:.85}
+.scard{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--gi),0 18px 40px var(--gs);border-radius:28px;padding:28px;margin:10px 0 40px;text-align:center}
+.scard h2{margin-bottom:8px}.scard p{color:var(--mute);margin:0 auto 20px;max-width:34em}
+.tips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.upi{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 18px;font-weight:700}
+.upi code{background:rgba(255,255,255,.1);border:1px solid var(--gb);border-radius:10px;padding:6px 10px;font-size:14px}
+.small{font-size:13px;color:var(--mute);margin:12px 0 0!important}
 #upl{width:min(420px,92vw);border-radius:28px;padding:22px;margin:auto}
 #upl h3{font:800 22px Unbounded,sans-serif;margin:0 0 14px;letter-spacing:-.03em}
 #loginbox[hidden],#upbox[hidden]{display:none}
@@ -98,7 +104,7 @@ dialog::backdrop{background:rgba(5,4,16,.6);backdrop-filter:blur(10px);-webkit-b
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9fe9ff"/></linearGradient></defs></svg>
 <div class="wrap">
-<nav><div class="logo">Wall<b>x8k</b></div><a href="#gallery">Wallpapers</a></nav>
+<nav><div class="logo">Wall<b>x8k</b></div><div><a href="#gallery">Wallpapers</a><a href="#support" style="margin-left:20px">Support</a></div></nav>
 <section class="hero">
 <div>
 <h1>Wallx8k</h1>
@@ -110,6 +116,14 @@ dialog::backdrop{background:rgba(5,4,16,.6);backdrop-filter:blur(10px);-webkit-b
 <section id="gallery">
 <div class="bar"><div style="display:flex;align-items:center;gap:12px"><button class="ib" id="back" hidden aria-label="Back to categories"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gtitle">Categories</h2></div></div>
 <div class="grid" id="grid"></div>
+</section>
+<section id="support" class="scard">
+<h2>Support Wallx8k</h2>
+<p>All wallpapers are free. If you like my work, a small tip helps me create more.</p>
+<div class="tips"><button class="btn pri tip" data-a="10">₹10</button><button class="btn pri tip" data-a="20">₹20</button><button class="btn pri tip" data-a="50">₹50</button></div>
+<div class="upi"><span>UPI ID:</span><code id="upiid">wallx8k@ptaxis</code><button class="chip" id="copyupi">Copy</button></div>
+<div><a class="btn" href="https://www.paypal.com/qrcodes/p2pqrc/KA9AFWD5HFKUA" target="_blank" rel="noopener">Tip via PayPal</a></div>
+<p class="small">The ₹ buttons open your UPI app on a phone. Outside India, please use PayPal. Thank you!</p>
 </section>
 <footer><span>© 2026 Wallx8k</span><span>Free for personal use · <a href="#" id="adminlink" style="color:inherit">Admin</a></span></footer>
 </div>
@@ -227,7 +241,7 @@ function render(){
   cats.get(view).forEach(it=>grid.appendChild(card(it,"","",()=>openIt(it))));
  }
 }
-function readHash(){const h=location.hash;const v=h.startsWith("#c-")?decodeURIComponent(h.slice(3)):null;const changed=v!==view;view=v;render();if(changed)document.getElementById("gallery").scrollIntoView()}
+function readHash(){const h=location.hash;const v=h.startsWith("#c-")?decodeURIComponent(h.slice(3)):(h===""?null:view);const changed=v!==view;view=v;render();if(changed)document.getElementById("gallery").scrollIntoView()}
 window.addEventListener("hashchange",readHash);
 readHash();hero();
 const scene=document.getElementById("scene"),stack=document.getElementById("stack");
@@ -274,6 +288,8 @@ document.getElementById("sv").onclick=async()=>{
  try{const r=await fetch(API+"/update",{method:"POST",headers:{"x-admin-password":pw,"content-type":"application/json"},body:JSON.stringify({id:cur.id,name:document.getElementById("mname").value,cat:document.getElementById("mcat").value})});
   if(!r.ok)throw 0;dlg.close();await load(true)}catch(e){m.textContent="Could not save. Update api.mjs on GitHub too."}
 };
+document.querySelectorAll(".tip").forEach(b=>b.onclick=()=>{location.href="upi://pay?pa=wallx8k@ptaxis&pn=Wallx8k&am="+b.dataset.a+"&cu=INR&tn="+encodeURIComponent("Wallx8k tip")});
+document.getElementById("copyupi").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText("wallx8k@ptaxis");b.textContent="Copied"}catch(x){b.textContent="Copy failed"}setTimeout(()=>b.textContent="Copy",1800)};
 document.getElementById("fab").onclick=()=>document.getElementById("upl").showModal();
 document.getElementById("uclose").onclick=()=>document.getElementById("upl").close();
 document.getElementById("add").onclick=()=>document.getElementById("file").click();
