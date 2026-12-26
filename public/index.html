@@ -315,5 +315,6 @@ document.getElementById("file").onchange=async e=>{
 };
 delb.onclick=async()=>{if(delb.dataset.sure!==cur.id){delb.dataset.sure=cur.id;msg.textContent="Tap delete again to confirm.";return}delb.dataset.sure="";try{const r=await fetch(API+"/wall?id="+encodeURIComponent(cur.id),{method:"DELETE",headers:{"x-admin-password":pw}});if(!r.ok)throw 0;dlg.close();await load(true)}catch(e){msg.textContent="Could not delete."}};
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "92fd1dfc15404cf0adf695dc05b20875"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
