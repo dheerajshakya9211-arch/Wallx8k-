@@ -6,9 +6,11 @@
 <meta name="description" content="Wallx8k: free 3D glass-style wallpapers for phone and desktop.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<script>window.__L=fetch("/api/list").then(function(r){return r.ok?r.json():null}).catch(function(){return null})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070711;--ink:#f4f2ff;--mute:#aaa6d0;--acc:#8b6cff;--acc2:#4de3ff;--ext:rgba(120,90,255,.55);--g1:rgba(255,255,255,.17);--g2:rgba(255,255,255,.04);--gb:rgba(255,255,255,.24);--gi:rgba(255,255,255,.55);--gs:rgba(0,0,0,.38);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e9e5ff;--ink:#17133f;--mute:#5a5690;--ext:rgba(139,108,255,.5);--g1:rgba(255,255,255,.75);--g2:rgba(255,255,255,.3);--gb:rgba(255,255,255,.95);--gi:#fff;--gs:rgba(80,60,160,.22);color-scheme:light}}
@@ -85,6 +87,8 @@ dialog::backdrop{background:rgba(5,4,16,.6);backdrop-filter:blur(10px);-webkit-b
 #msg,#astat{min-height:1.5em;margin:12px 0 0;font-size:14px;color:var(--mute)}
 #adm{display:grid;gap:8px;margin-bottom:14px}#adm[hidden]{display:none}#adm input{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--gb);border-radius:12px;padding:10px;font:600 14px Manrope,sans-serif;width:100%}
 .cnt{opacity:.85}
+.sk{aspect-ratio:9/16;border-radius:28px;border:1px solid var(--gb);background:linear-gradient(110deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.05) 70%);background-size:200% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
 .scard{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--gi),0 18px 40px var(--gs);border-radius:28px;padding:28px;margin:10px 0 40px;text-align:center}
 .scard h2{margin-bottom:8px}.scard p{color:var(--mute);margin:0 auto 20px;max-width:34em}
 .tips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
@@ -207,30 +211,32 @@ function draw(cv,w,h,wp){
  const vg=c.createRadialGradient(w/2,h/2,m*.35,w/2,h/2,Math.max(w,h)*.8);vg.addColorStop(0,"transparent");vg.addColorStop(1,"rgba(0,0,0,.38)");c.fillStyle=vg;c.fillRect(0,0,w,h);
 }
 const url=u=>u;
-function media(it,big){
+function media(it,big,eager){
  if(it.sample){const cv=document.createElement("canvas");draw(cv,big?540:300,big?960:533,it.sample);return cv}
- const im=new Image();im.src=url(big?it.full:it.thumb);im.alt=it.name;im.loading="lazy";return im;
+ const im=new Image();im.src=url(big?it.full:it.thumb);im.alt=it.name;im.decoding="async";if(eager){im.loading="eager";im.fetchPriority="high"}else im.loading="lazy";return im;
 }
 
-let ITEMS=SAMPLES,filter="All",db=null,assets=null,owner=false;
+let ITEMS=[],filter="All",db=null,assets=null,owner=false;
 const grid=document.getElementById("grid"),chips=null;
-function hero(){document.querySelectorAll(".ph").forEach((p,i)=>{p.textContent="";p.appendChild(media(ITEMS[i%ITEMS.length],false))})}
+function hero(){if(!ITEMS.length)return;document.querySelectorAll(".ph").forEach((p,i)=>{p.textContent="";p.appendChild(media(ITEMS[i%ITEMS.length],false,true))})}
 let view=null;
 const BACK=document.getElementById("back"),GT=document.getElementById("gtitle");
 const dn=it=>/^(file|img|image|screenshot|photo|wp)[\s_-]*[0-9a-f]{4,}/i.test(it.name)?it.cat+" wallpaper":it.name;
 function go(cat){location.hash=cat===null?"":"c-"+encodeURIComponent(cat)}
 BACK.onclick=()=>go(null);
+let nCard=0;
 function card(it,title,sub,onclick){
  const a=document.createElement("button");a.className="card";a.setAttribute("aria-label",title||"Open "+dn(it));
  a.innerHTML='<div class="thumb"><div class="im"></div></div>';
- a.querySelector(".im").appendChild(media(it,false));
+ a.querySelector(".im").appendChild(media(it,false,nCard++<4));
  if(title){const c=document.createElement("div");c.className="cap";c.innerHTML="<strong></strong><span class='cnt'></span>";c.firstChild.textContent=title;c.lastChild.textContent=sub;a.querySelector(".thumb").appendChild(c)}
  a.addEventListener("pointermove",e=>{const r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;a.style.setProperty("--ry",((x-.5)*16)+"deg");a.style.setProperty("--rx",((.5-y)*16)+"deg")});
  a.addEventListener("pointerleave",()=>{a.style.removeProperty("--ry");a.style.removeProperty("--rx")});
  a.onclick=onclick;return a;
 }
 function render(){
- grid.textContent="";
+ grid.textContent="";nCard=0;
+ if(!ITEMS.length){for(let i=0;i<6;i++){const d=document.createElement("div");d.className="sk";grid.appendChild(d)}return}
  const cats=new Map();ITEMS.forEach(it=>{if(!cats.has(it.cat))cats.set(it.cat,[]);cats.get(it.cat).push(it)});
  if(view!==null&&!cats.has(view))view=null;
  if(view===null){
@@ -273,7 +279,14 @@ dl.onclick=async()=>{
 // admin: password is checked by the server; images live on Cloudinary
 const $=id=>document.getElementById(id);
 const API="/api";let pw=localStorage.getItem("wx_pw")||"";
-async function load(fresh){try{const r=await fetch(API+"/list"+(fresh?"?t="+Date.now():""));if(!r.ok)throw 0;const up=await r.json();ITEMS=up.length?up:SAMPLES;render();hero();fillCats([...new Set(up.map(x=>x.cat))])}catch(e){}}
+async function load(fresh){
+ try{
+  let up=null;
+  if(!fresh&&window.__L){up=await window.__L;window.__L=null}
+  if(!up){const r=await fetch(API+"/list"+(fresh?"?t="+Date.now():""));if(!r.ok)throw 0;up=await r.json()}
+  ITEMS=up.length?up:SAMPLES;render();hero();fillCats([...new Set(up.map(x=>x.cat))]);
+ }catch(e){if(!ITEMS.length){ITEMS=SAMPLES;render();hero()}}
+}
 async function login(p){try{return(await fetch(API+"/login",{method:"POST",headers:{"x-admin-password":p}})).ok}catch(e){return false}}
 function setOwner(on){owner=on;$("fab").hidden=!on;$("loginbox").hidden=on;$("upbox").hidden=!on}
 fillCats([]);
